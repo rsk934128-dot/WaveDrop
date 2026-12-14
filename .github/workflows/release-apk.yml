@@ -72,37 +72,56 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build signed Release APK (when keystore secret is set)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      - name: Build APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
-          export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
-          ./gradlew :app:assembleRelease
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/WaveDrop-${{ steps.meta.outputs.tag }}-release.apk"
-
-      - name: Build installable APK (default keystore fallback)
-        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
-        run: |
-          ./gradlew :app:assembleDebug
-          mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/WaveDrop-${{ steps.meta.outputs.tag }}.apk"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "${{ github.workspace }}/my-upload-key.jks"
+            export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
+            ./gradlew :app:assembleRelease
+            APK_SRC="app/build/outputs/apk/release/app-release.apk"
+            APK_NAME="WaveDrop-${RELEASE_TAG}-release.apk"
+          else
+            ./gradlew :app:assembleDebug
+            APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+            APK_NAME="WaveDrop-${RELEASE_TAG}.apk"
+          fi
+          cp "$APK_SRC" "dist/${APK_NAME}"
+          ls -lh dist/
 
       - name: Upload APK to Workflow Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: WaveDrop-${{ steps.meta.outputs.tag }}-APK
           path: dist/*.apk
+          if-no-files-found: error
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: WaveDrop ${{ steps.meta.outputs.tag }}
-          files: dist/*.apk
-          generate_release_notes: true
-          make_latest: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          APK_FILE=$(ls dist/*.apk | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "No APK file found in dist/"
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$APK_FILE" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$APK_FILE" \
+              --title "WaveDrop $RELEASE_TAG" \
+              --notes "WaveDrop Android APK ($RELEASE_TAG) — Download the .apk file under Assets below." \
+              --latest
+          fi
+          RELEASE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
+          {
+            echo "### WaveDrop APK Ready!"
+            echo "- **Release Page:** $RELEASE_URL"
+            echo "- **APK File:** \`$(basename "$APK_FILE")\`"
+          } >> "$GITHUB_STEP_SUMMARY"
