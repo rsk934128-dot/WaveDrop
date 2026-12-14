@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">WaveDrop</string>
+    <string name="tagline_bn">হাই-স্পিড ভিডিও ও অডিও শেয়ারিং</string>
+    <string name="tagline_en">High-Speed Video &amp; Audio Sharing</string>
+    <string name="tab_send_bn">পাঠান</string>
+    <string name="tab_send_en">Send</string>
+    <string name="tab_receive_bn">গ্রহণ করুন</string>
+    <string name="tab_receive_en">Receive</string>
+    <string name="tab_history_bn">ইতিহাস</string>
+    <string name="tab_history_en">History</string>
+</resources>

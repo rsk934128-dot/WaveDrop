@@ -1,0 +1,8 @@
+{
+  "name": "WaveDrop",
+  "description": "Fast mobile-to-mobile video and audio sharing over Wi-Fi, QR code, and Quick Share.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
