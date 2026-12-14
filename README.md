@@ -142,17 +142,18 @@ app/src/main/java/com/example/
 
 ## GitHub থেকে APK রিলিজ | GitHub APK Release
 
-প্রজেক্টটি GitHub-এ পুশ করার পর স্বয়ংক্রিয়ভাবে `.apk` তৈরি ও **GitHub Releases**-এ প্রকাশ করার জন্য দুটি ওয়ার্কফ্লো (`.github/workflows/release-apk.yml` ও `.github/workflows/ci-build.yml`) যুক্ত করা হয়েছে:
+প্রজেক্টটি GitHub-এ পুশ করার পর স্বয়ংক্রিয়ভাবে `.apk` তৈরি ও **GitHub Releases**-এ প্রকাশ করার জন্য ওয়ার্কফ্লো (`.github/workflows/release-apk.yml`) যুক্ত করা হয়েছে:
 
-1. **এক ক্লিকে রিলিজ (Workflow Dispatch):**
-   - আপনার GitHub রিপোজিটরির **Actions → Release WaveDrop APK → Run workflow** বাটনে ক্লিক করে ভার্সন ট্যাগ (যেমন `v1.0.0`) দিয়ে রান করলেই GitHub Releases-এ সরাসরি ডাউনলোডযোগ্য `.apk` ফাইল তৈরি হয়ে যাবে।
-2. **ট্যাগ পুশ করে স্বয়ংক্রিয় রিলিজ:**
+1. **কোড পুশ করলেই স্বয়ংক্রিয় রিলিজ:**
+   - `main` বা `master` ব্রাঞ্চে কোড পুশ করলে, অথবা `v*` ট্যাগ পুশ করলে স্বয়ংক্রিয়ভাবে APK বিল্ড হয়ে রিপোজিটরির ডানপাশের **Releases** সেকশনে সরাসরি ডাউনলোডযোগ্য `.apk` ফাইল যুক্ত হয়ে যাবে।
+2. **এক ক্লিকে রিলিজ (Workflow Dispatch):**
+   - আপনার GitHub রিপোজিটরির **Actions → Release WaveDrop APK → Run workflow** বাটনে ক্লিক করে ভার্সন ট্যাগ (যেমন `v1.0.0`) দিয়েও রিলিজ তৈরি করতে পারবেন।
+3. **ট্যাগ পুশ করে কাস্টম ভার্সন রিলিজ:**
    ```bash
    git tag v1.0.0
    git push origin v1.0.0
    ```
-   - `v*` ট্যাগ পুশ করলেই ইউনিট টেস্ট রান হয়ে APK বিল্ড হবে এবং নতুন রিলিজে সংযুক্ত হবে।
-3. **নিজস্ব Release Keystore দিয়ে সাইন করতে চাইলে (ঐচ্ছিক):**
+4. **নিজস্ব Release Keystore দিয়ে সাইন করতে চাইলে (ঐচ্ছিক):**
    - GitHub রিপোজিটরির **Settings → Secrets and variables → Actions**-এ নিচের তিনটি Secret যোগ করলে স্বয়ংক্রিয়ভাবে Release APK সাইন হবে:
      - `KEYSTORE_BASE64` (আপনার `.jks` ফাইলের Base64 স্ট্রিং, alias: `upload`)
      - `STORE_PASSWORD`
